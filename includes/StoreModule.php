@@ -48,7 +48,15 @@ final class StoreModule {
 		add_action(
 			PaymentSender::ACTION,
 			function ( $job ) use ( $http, $queue, $shop ) {
-				( new PaymentSender( $http, $queue, $shop ) )->deliver( (array) $job, Settings::fromOptions() );
+				( new PaymentSender( $http, $queue, $shop, null, new TransientSummaryCache() ) )->deliver( (array) $job, Settings::fromOptions() );
+			}
+		);
+
+		// Member events (M10) likewise: an already-queued one is logged as not sent when the switch is off.
+		add_action(
+			MemberEvents::ACTION,
+			function ( $job ) use ( $http ) {
+				( new MemberEvents( Settings::fromOptions(), $http ) )->deliver( (array) $job );
 			}
 		);
 
@@ -107,9 +115,13 @@ final class StoreModule {
 		}
 
 		( new EmailVerification() )->register();
+		// Staff-invited members (ADR 021 D4): the code is sent only after the email is verified (MemberInvite).
+		( new MemberInvite( $settings, $http, new WpMembers(), new TransientSummaryCache() ) )->register();
+		// WordPress deleted a user / changed an email -> the app knows (ADR 021 G10, M10).
+		( new MemberEvents( $settings, $http ) )->register();
 		( new GoogleSignup() )->register();
 		( new WelcomeGift( $settings->welcomeProductId, $shop ) )->register();
 		( new CheckoutGate( $shop, $settings ) )->register();
-		( new MyAccountDoors( $settings, $shop, $http ) )->register();
+		( new MyAccountDoors( $settings, $shop, $http, new Summary( $settings, $http, new TransientSummaryCache() ) ) )->register();
 	}
 }
