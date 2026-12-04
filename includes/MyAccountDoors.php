@@ -5,7 +5,7 @@
  * enter; blueprint §2A.4, ADR 021 G13), not WooCommerce orders. When the app cannot be read the page says so and keeps
  * only the workspace button; it never falls back to orders. A reseller site (key_id) has no summary yet and keeps the
  * order list (heldProducts). A press asks next-admin, server to server, POST <target>/api/auth/wp-handoff with
- * {wp_user_id, product_key, ts, nonce} signed by X-AwareWave-Handoff-Signature (its own secret,
+ * {wp_user_id, product_key, ts, nonce, bind?} signed by X-AwareWave-Handoff-Signature (its own secret,
  * aware_wave_handoff_secret; a reseller site adds key_id to the body and signs Ed25519 with aware_wave_handoff_keypair), and on {ok:true,url} sends the browser to that one-time door link. Whether the
  * member still holds the product is the server's call (403 product_not_held; the workspace, key "portal", needs no
  * product); the form's key is checked here against the summary, never trusted, and only for a member whose current
@@ -25,11 +25,15 @@ final class MyAccountDoors {
 	const PATH   = '/api/auth/wp-handoff';
 	const KEY    = '/^[a-z0-9][a-z0-9_.-]{0,99}$/';
 
-	/** @return array{wp_user_id:int,product_key:string,ts:int,nonce:string,key_id?:string} key_id only on a reseller site. */
-	public static function body( int $userId, string $productKey, int $ts, string $nonce, string $keyId = '' ): array {
+	/** @return array{wp_user_id:int,product_key:string,ts:int,nonce:string,key_id?:string,bind?:string} key_id only on a
+	 *  reseller site; bind = sha256 of the press cookie (DoorBind), only when this site can set it. */
+	public static function body( int $userId, string $productKey, int $ts, string $nonce, string $keyId = '', string $bind = '' ): array {
 		$body = array( 'wp_user_id' => $userId, 'product_key' => $productKey, 'ts' => $ts, 'nonce' => $nonce );
 		if ( $keyId !== '' ) {
 			$body['key_id'] = $keyId;
+		}
+		if ( $bind !== '' ) {
+			$body['bind'] = $bind;
 		}
 		return $body;
 	}
@@ -106,7 +110,7 @@ final class MyAccountDoors {
 
 	// The buttons look like buttons on a theme without .button styles (W5: a bare <button> is 13px): :where() = zero
 	// specificity, so a theme's own .button rules still win. The status label sits right after the name; the 進入 goes right.
-	const CSS = '.awbridge-doors{list-style:none;margin:0 0 12px;padding:0}.awbridge-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px}.awbridge-name{flex:0 1 auto}.awbridge-doors form{margin:0}.awbridge-doors .awbridge-row form{margin:0 0 0 auto}.awbridge-actions{display:flex;flex-wrap:wrap;gap:8px}.awbridge-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;box-sizing:border-box}:where(.awbridge-btn){font:inherit;font-weight:600;line-height:1.2;padding:.5em 1.2em;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;text-decoration:none;cursor:pointer}';
+	const CSS = '.awbridge-doors{list-style:none;margin:0 0 12px;padding:0}.awbridge-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px}.awbridge-name{flex:0 1 auto}.awbridge-doors form{margin:0}.awbridge-doors .awbridge-row form{margin:0 0 0 auto}.awbridge-actions{display:flex;flex-wrap:wrap;gap:8px}.awbridge-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;box-sizing:border-box}:where(.awbridge-btn){font:inherit;font-weight:600;line-height:1.2;padding:.5em 1.2em;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;text-decoration:none;cursor:pointer}:where(.awbridge-ledger){width:100%;border-collapse:collapse}:where(.awbridge-ledger th,.awbridge-ledger td){padding:.5em;border-bottom:1px solid currentColor;text-align:left}';
 
 	private static function e( string $text ): string {
 		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
@@ -155,18 +159,23 @@ final class MyAccountDoors {
 		}
 		$out = $style . '<h3>我的 AwareWave 產品</h3>';
 		if ( $data['unit'] !== '' ) {
-			$out .= '<p class="awbridge-unit">' . self::e( $data['unit'] ) . '　點數 ' . self::e( number_format( (float) $data['balance'] ) ) . ( $data['frozen'] ? '（凍結中）' : '' ) . '</p>';
+			$out .= '<p class="awbridge-unit">單位：' . self::e( $data['unit'] ) . '　點數 ' . self::e( number_format( (float) $data['balance'] ) ) . ( $data['frozen'] ? '（凍結中）' : '' ) . '</p>';
+		}
+		if ( ( $data['role'] ?? '' ) === 'manager' && ! empty( $data['buy_url'] ) ) {
+			$out .= '<a class="button awbridge-btn" href="' . self::e( $data['buy_url'] ) . '">購買點數</a>';
+		} elseif ( ( $data['role'] ?? '' ) === 'member' ) {
+			$out .= '<p>點數不夠時，請通知單位管理者購買</p>';
+		}
+		if ( $ctx['workspace'] ) {
+			$out .= '<div class="awbridge-actions">' . self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, '進入我的工作台' ) . '</div><p>所有產品、作品和點數都在這裡</p>';
 		}
 		$out .= '<ul class="awbridge-doors">';
 		foreach ( $data['products'] as $p ) {
 			$out .= '<li class="awbridge-row"><span class="awbridge-name">' . self::e( $p['name'] ) . '</span>'
 				. ( $p['label'] !== '' ? ' <span class="awbridge-label">' . self::e( $p['label'] ) . '</span>' : '' )
-				. ( $p['can_enter'] ? self::pressForm( $ctx['form'], $ctx['nonce'], $p['key'], '進入' ) : '' ) . '</li>';
+				. ( $p['can_enter'] ? self::pressForm( $ctx['form'], $ctx['nonce'], $p['key'], '進入' ) : ( ( $data['role'] ?? '' ) === 'manager' && ! empty( $data['buy_url'] ) && ! empty( $p['opens_by_credits'] ) ? '<a class="button awbridge-btn" href="' . self::e( $data['buy_url'] ) . '">購買點數開通</a>' : ( empty( $p['opens_by_credits'] ) ? '<span>尚未開放購買</span>' : '' ) ) ) . '</li>';
 		}
 		$out .= '</ul>';
-		if ( $ctx['workspace'] ) {
-			$out .= self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, '進入我的工作台' );
-		}
 		return $out;
 	}
 
@@ -260,7 +269,10 @@ final class MyAccountDoors {
 		if ( $why !== null ) {
 			$this->fail( $why, $back );
 		}
-		$res  = $this->settings->handoffPost( $this->http, self::PATH, self::body( $uid, $key, time(), bin2hex( random_bytes( 16 ) ), $this->settings->keyId ) );
+		$bindNonce  = DoorBind::nonce();
+		$bindDomain = DoorBind::domain( home_url( '/' ), $this->settings->target );
+		$bind       = $bindDomain !== '' ? DoorBind::hash( $bindNonce ) : '';
+		$res  = $this->settings->handoffPost( $this->http, self::PATH, self::body( $uid, $key, time(), bin2hex( random_bytes( 16 ) ), $this->settings->keyId, $bind ) );
 		$json = json_decode( $res['body'], true );
 		$url  = is_array( $json ) && ( $json['ok'] ?? false ) === true && is_string( $json['url'] ?? null ) ? $json['url'] : '';
 		if ( $res['status'] === 200 && $url !== '' && self::allowedRedirect( $url, $this->settings->target ) ) {
@@ -272,6 +284,10 @@ final class MyAccountDoors {
 					return $hosts;
 				}
 			);
+			if ( $bind !== '' && ! headers_sent() ) {
+				// this browser pressed: the door lets it straight in (DoorBind); the link alone still asks
+				setcookie( DoorBind::COOKIE, $bindNonce, DoorBind::options( $bindDomain, time() ) );
+			}
 			wp_safe_redirect( $url, 302 );
 			exit;
 		}
