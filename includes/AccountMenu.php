@@ -21,7 +21,7 @@ final class AccountMenu {
 		foreach ( $items as $key => $label ) {
 			$out[ $key ] = $label;
 			if ( $key === 'dashboard' ) {
-				$out['awarewave-credits'] = '點數紀錄';
+				$out['awarewave-credits'] = __( '點數紀錄', 'aware-wave-store' );
 			}
 		}
 		return $out;

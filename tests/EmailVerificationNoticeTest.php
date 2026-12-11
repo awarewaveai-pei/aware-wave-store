@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class EmailVerificationNoticeTest extends TestCase {
 
 	public function test_the_confirmed_message_does_not_promise_a_purchase(): void {
-		$this->assertSame( '信箱已確認。', EmailVerification::VERIFIED_NOTICE );
+		$this->assertSame( '信箱已確認。', EmailVerification::verifiedNotice() );
 	}
 
 	public function test_an_unverified_page_carries_one_notice_and_the_doors_block_adds_none(): void {

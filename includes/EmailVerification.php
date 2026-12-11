@@ -21,7 +21,10 @@ final class EmailVerification {
 	const QUERY_VERIFY  = 'awbridge_verify_email';
 	const QUERY_RESEND  = 'awbridge_resend_verify';
 	const TTL           = 172800; // 48 h
-	const VERIFIED_NOTICE = '信箱已確認。';
+	/** The notice after a good verification link, in the visitor's language. */
+	public static function verifiedNotice(): string {
+		return __( '信箱已確認。', 'aware-wave-store' );
+	}
 
 	public static function normalizeEmail( string $email ): string {
 		return strtolower( trim( $email ) );
@@ -74,7 +77,7 @@ final class EmailVerification {
 	public function register(): void {
 		add_action( 'user_register', array( $this, 'onRegister' ) );
 		add_action( 'profile_update', array( $this, 'onProfileUpdate' ), 10, 2 );
-		add_action( 'init', array( $this, 'handleRequests' ) );
+		add_action( 'wp', array( $this, 'handleRequests' ) ); // not init: the redirect needs Falang's page links (MemberLocale::accountUrl)
 		add_action( 'woocommerce_account_dashboard', array( $this, 'dashboardNotice' ), 5 );
 	}
 
@@ -101,10 +104,17 @@ final class EmailVerification {
 		$id = wp_generate_password( 32, false, false );
 		update_user_meta( $userId, self::META_PENDING, $id );
 		$token = self::makeToken( $userId, (string) $user->user_email, time() + self::TTL, $id, self::key() );
-		$link  = add_query_arg( self::QUERY_VERIFY, rawurlencode( $token ), home_url( '/' ) );
-		$body  = "你好，\n\n請按下面的連結確認這是你的信箱（48 小時內有效，只能用一次）：\n\n" . $link
-			. "\n\n確認後才能購買 AwareWave 的訂閱與點數。如果不是你本人申請，請忽略這封信。\n";
-		return (bool) wp_mail( $user->user_email, '請確認你的 AwareWave 帳號信箱', $body );
+		// In the member's language, also from wp-admin; the link opens that language's pages, so the result and the
+		// account page it redirects to speak it too (MemberLocale).
+		return (bool) MemberLocale::speak(
+			$userId,
+			function ( string $home ) use ( $user, $token ) {
+				$link = add_query_arg( self::QUERY_VERIFY, rawurlencode( $token ), $home );
+				/* translators: %s: the verification link */
+				$body = sprintf( __( "你好，\n\n請按下面的連結確認這是你的信箱（48 小時內有效，只能用一次）：\n\n%s\n\n確認後才能購買 AwareWave 的訂閱與點數。如果不是你本人申請，請忽略這封信。", 'aware-wave-store' ), $link ) . "\n";
+				return wp_mail( $user->user_email, __( '請確認你的 AwareWave 帳號信箱', 'aware-wave-store' ), $body );
+			}
+		);
 	}
 
 	public static function isUserVerified( int $userId ): bool {
@@ -130,12 +140,12 @@ final class EmailVerification {
 	/** The one resend anchor: escapes the raw URL exactly once. */
 	public static function resendLink( string $rawUrl, string $class = '' ): string {
 		return '<a' . ( $class !== '' ? ' class="' . htmlspecialchars( $class, ENT_QUOTES, 'UTF-8' ) . '"' : '' )
-			. ' href="' . htmlspecialchars( $rawUrl, ENT_QUOTES, 'UTF-8' ) . '">重寄確認信</a>';
+			. ' href="' . htmlspecialchars( $rawUrl, ENT_QUOTES, 'UTF-8' ) . '">' . esc_html__( '重寄確認信', 'aware-wave-store' ) . '</a>';
 	}
 
 	/** The one unverified-email notice on the My Account page (MyAccountDoors and MemberInvite print none of their own). */
 	public static function unverifiedNoticeHtml( string $rawResendUrl ): string {
-		return '<div class="woocommerce-info">你的信箱還沒確認，確認後才能購買訂閱與點數。 ' . self::resendLink( $rawResendUrl ) . '</div>';
+		return '<div class="woocommerce-info">' . esc_html__( '你的信箱還沒確認，確認後才能購買訂閱與點數。', 'aware-wave-store' ) . ' ' . self::resendLink( $rawResendUrl ) . '</div>';
 	}
 
 	public function handleRequests(): void {
@@ -156,9 +166,9 @@ final class EmailVerification {
 			update_user_meta( $uid, self::META_VERIFIED, self::normalizeEmail( (string) $user->user_email ) );
 			delete_user_meta( $uid, self::META_PENDING );
 			do_action( WelcomeGift::VERIFIED, $uid ); // the sign-up gift, if one is set (WelcomeGift)
-			$this->notice( self::VERIFIED_NOTICE, 'success' );
+			$this->notice( self::verifiedNotice(), 'success' );
 		} else {
-			$this->notice( '這個確認連結已失效（過期、已用過，或信箱已更改）。請登入後在「我的帳號」重寄確認信。', 'error' );
+			$this->notice( __( '這個確認連結已失效（過期、已用過，或信箱已更改）。請登入後在「我的帳號」重寄確認信。', 'aware-wave-store' ), 'error' );
 		}
 		wp_safe_redirect( $this->accountUrl() );
 		exit;
@@ -171,12 +181,12 @@ final class EmailVerification {
 		$uid  = get_current_user_id();
 		$gate = 'awbridge_verify_resent_' . $uid;
 		if ( get_transient( $gate ) ) {
-			$this->notice( '確認信剛寄出，請稍等一分鐘再試。', 'notice' );
+			$this->notice( __( '確認信剛寄出，請稍等一分鐘再試。', 'aware-wave-store' ), 'notice' );
 		} elseif ( self::send( $uid ) ) {
 			set_transient( $gate, 1, 60 );
-			$this->notice( '確認信已寄出，請到信箱按連結。', 'success' );
+			$this->notice( __( '確認信已寄出，請到信箱按連結。', 'aware-wave-store' ), 'success' );
 		} else {
-			$this->notice( '確認信寄送失敗，請稍後再試或聯絡我們。', 'error' );
+			$this->notice( __( '確認信寄送失敗，請稍後再試或聯絡我們。', 'aware-wave-store' ), 'error' );
 		}
 		wp_safe_redirect( $this->accountUrl() );
 		exit;
@@ -197,7 +207,7 @@ final class EmailVerification {
 	}
 
 	private function accountUrl(): string {
-		return function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' );
+		return MemberLocale::accountUrl();
 	}
 
 	private static function key(): string {

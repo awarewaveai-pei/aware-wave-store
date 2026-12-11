@@ -40,7 +40,7 @@ final class LoginOriginGuard {
 			function ( $user ) {
 				$site = self::host( home_url() );
 				if ( $site !== '' && self::crossSite( $_SERVER, $site ) ) {
-					return new \WP_Error( 'awstore_cross_site_login', '請在本站的登入頁登入。' );
+					return new \WP_Error( 'awstore_cross_site_login', __( '請在本站的登入頁登入。', 'aware-wave-store' ) );
 				}
 				return $user;
 			},

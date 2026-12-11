@@ -124,7 +124,7 @@ final class CheckoutGate {
 		// A posted method the narrowed list never offered (stale page, crafted POST).
 		$method = sanitize_key( wp_unslash( $_POST['payment_method'] ?? '' ) );
 		if ( $this->cartHasBilling() && ! in_array( $method, $this->settings->allowedGateways, true ) ) {
-			wc_add_notice( 'AwareWave 訂閱與點數只能用網站指定的線上付款方式購買。', 'error' );
+			wc_add_notice( __( 'AwareWave 訂閱與點數只能用網站指定的線上付款方式購買。', 'aware-wave-store' ), 'error' );
 		}
 	}
 
@@ -143,8 +143,8 @@ final class CheckoutGate {
 
 	private static function message( string $code ): string {
 		if ( $code === 'login_required' ) {
-			return '購買 AwareWave 訂閱或點數前，請先登入或註冊會員。';
+			return __( '購買 AwareWave 訂閱或點數前，請先登入或註冊會員。', 'aware-wave-store' );
 		}
-		return '請先到信箱按確認連結，完成帳號設定後再結帳。 ' . EmailVerification::resendLink( EmailVerification::resendUrl() );
+		return __( '請先到信箱按確認連結，完成帳號設定後再結帳。', 'aware-wave-store' ) . ' ' . EmailVerification::resendLink( EmailVerification::resendUrl() );
 	}
 }

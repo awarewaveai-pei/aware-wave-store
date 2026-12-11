@@ -48,7 +48,7 @@ final class MyAccountDoors {
 	 */
 	public static function doors( array $held, bool $reseller ): array {
 		unset( $held[ self::WORKSPACE ] );
-		return $reseller ? $held : array( self::WORKSPACE => '我的工作區' ) + $held;
+		return $reseller ? $held : array( self::WORKSPACE => __( '我的工作區', 'aware-wave-store' ) ) + $held;
 	}
 
 	/** Why a press is refused before any request is sent, or null. The member's CURRENT email must be the verified one
@@ -78,15 +78,15 @@ final class MyAccountDoors {
 
 	public static function message( string $code ): string {
 		if ( $code === 'email_unverified' ) {
-			return '請先到信箱確認你的 email（我的帳號頁可重寄確認信）';
+			return __( '請先到信箱確認你的 email（我的帳號頁可重寄確認信）', 'aware-wave-store' );
 		}
 		if ( $code === 'product_not_held' ) {
-			return '尚未開通這個產品';
+			return __( '尚未開通這個產品', 'aware-wave-store' );
 		}
 		if ( $code === 'not_a_member' ) {
-			return '你的工作區還在開通中：剛完成 email 確認請過幾分鐘再試；一直無法進入請聯絡我們';
+			return __( '你的工作區還在開通中：剛完成 email 確認請過幾分鐘再試；一直無法進入請聯絡我們', 'aware-wave-store' );
 		}
-		return '暫時無法進入，請稍後再試';
+		return __( '暫時無法進入，請稍後再試', 'aware-wave-store' );
 	}
 
 	/**
@@ -158,41 +158,41 @@ final class MyAccountDoors {
 			if ( $view === Summary::UNVERIFIED ) {
 				// WordPress still unverified: the page already shows EmailVerification::unverifiedNoticeHtml() -- one notice per page.
 				// WordPress verified but the app not yet synced: nothing else speaks, so say so (no resend link).
-				return ( $ctx['wp_verified'] ?? false ) ? '<p class="awbridge-status">信箱確認處理中，請稍後重新整理。</p>' : '';
+				return ( $ctx['wp_verified'] ?? false ) ? '<p class="awbridge-status">' . esc_html__( '信箱確認處理中，請稍後重新整理。', 'aware-wave-store' ) . '</p>' : '';
 			}
 			if ( $view === Summary::UNLINKED ) {
-				return '<p class="awbridge-status">尚未連結，請聯絡我們</p>';
+				return '<p class="awbridge-status">' . esc_html__( '尚未連結，請聯絡我們', 'aware-wave-store' ) . '</p>';
 			}
 			// the app could not be read: say so, keep the workspace, offer a refresh -- never a list built from orders
-			return $style . '<section class="awbridge"><div class="awbridge-hero"><div><h3 class="awbridge-title">我的 AwareWave 產品</h3>'
-				. '<p class="awbridge-note">暫時讀不到你的產品清單。</p></div><div class="awbridge-actions">'
-				. ( $ctx['workspace'] ? self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, '進入我的工作台' ) : '' )
-				. self::link( $ctx['back'], '重新整理' ) . '</div></div></section>';
+			return $style . '<section class="awbridge"><div class="awbridge-hero"><div><h3 class="awbridge-title">' . esc_html__( '我的 AwareWave 產品', 'aware-wave-store' ) . '</h3>'
+				. '<p class="awbridge-note">' . esc_html__( '暫時讀不到你的產品清單。', 'aware-wave-store' ) . '</p></div><div class="awbridge-actions">'
+				. ( $ctx['workspace'] ? self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, __( '進入我的工作台', 'aware-wave-store' ) ) : '' )
+				. self::link( $ctx['back'], __( '重新整理', 'aware-wave-store' ) ) . '</div></div></section>';
 		}
 		$data = $outcome['data'];
 		if ( $data['products'] === array() && ! $ctx['workspace'] ) {
 			return '';
 		}
 		if ( $data['products'] === array() ) {
-			return '<p class="awbridge-status">尚未連結，請聯絡我們</p>';
+			return '<p class="awbridge-status">' . esc_html__( '尚未連結，請聯絡我們', 'aware-wave-store' ) . '</p>';
 		}
 		$role = $data['role'] ?? '';
 		$buy  = $role === 'manager' && ! empty( $data['buy_url'] ) ? (string) $data['buy_url'] : '';
 		// the wallet and the two main buttons; a seller's site has neither (no unit, no workspace) and starts at the list
-		$wallet = $data['unit'] === '' ? '' : '<div><p class="awbridge-eyebrow">單位：' . self::e( $data['unit'] ) . '</p><p class="awbridge-balance"><strong>'
-			. self::e( number_format( (float) $data['balance'] ) ) . '</strong><span>點數' . ( $data['frozen'] ? '（凍結中）' : '' ) . '</span></p></div>';
-		$actions = ( $ctx['workspace'] ? self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, '進入我的工作台' ) : '' ) . ( $buy !== '' ? self::link( $buy, '購買點數' ) : '' );
-		$notes   = ( $ctx['workspace'] ? '<p class="awbridge-note">所有產品、作品和點數都在這裡</p>' : '' ) . ( $role === 'member' ? '<p class="awbridge-note">點數不夠時，請通知單位管理者購買</p>' : '' );
+		$wallet = $data['unit'] === '' ? '' : '<div><p class="awbridge-eyebrow">' . esc_html__( '單位：', 'aware-wave-store' ) . self::e( $data['unit'] ) . '</p><p class="awbridge-balance"><strong>'
+			. self::e( number_format( (float) $data['balance'] ) ) . '</strong><span>' . esc_html__( '點數', 'aware-wave-store' ) . ( $data['frozen'] ? esc_html__( '（凍結中）', 'aware-wave-store' ) : '' ) . '</span></p></div>';
+		$actions = ( $ctx['workspace'] ? self::pressForm( $ctx['form'], $ctx['nonce'], self::WORKSPACE, __( '進入我的工作台', 'aware-wave-store' ) ) : '' ) . ( $buy !== '' ? self::link( $buy, __( '購買點數', 'aware-wave-store' ) ) : '' );
+		$notes   = ( $ctx['workspace'] ? '<p class="awbridge-note">' . esc_html__( '所有產品、作品和點數都在這裡', 'aware-wave-store' ) . '</p>' : '' ) . ( $role === 'member' ? '<p class="awbridge-note">' . esc_html__( '點數不夠時，請通知單位管理者購買', 'aware-wave-store' ) . '</p>' : '' );
 		$out     = $style . '<section class="awbridge">';
 		if ( $wallet . $actions . $notes !== '' ) {
 			$out .= '<div class="awbridge-hero">' . $wallet . '<div class="awbridge-cta">' . ( $actions !== '' ? '<div class="awbridge-actions">' . $actions . '</div>' : '' ) . $notes . '</div></div>';
 		}
-		$out .= '<div><h3 class="awbridge-title">我的 AwareWave 產品</h3><ul class="awbridge-doors">';
+		$out .= '<div><h3 class="awbridge-title">' . esc_html__( '我的 AwareWave 產品', 'aware-wave-store' ) . '</h3><ul class="awbridge-doors">';
 		// what the member can open first, then the rest, each in the app's own order
 		$rows = array_merge( array_filter( $data['products'], function ( $p ) { return $p['can_enter']; } ), array_filter( $data['products'], function ( $p ) { return ! $p['can_enter']; } ) );
 		foreach ( $rows as $p ) {
-			$action = $p['can_enter'] ? self::pressForm( $ctx['form'], $ctx['nonce'], $p['key'], '進入', 'awbridge-btn-ghost' )
-				: ( $buy !== '' && ! empty( $p['opens_by_credits'] ) ? self::link( $buy, '購買點數開通' ) : ( empty( $p['opens_by_credits'] ) ? '<span class="awbridge-muted">尚未開放購買</span>' : '' ) );
+			$action = $p['can_enter'] ? self::pressForm( $ctx['form'], $ctx['nonce'], $p['key'], __( '進入', 'aware-wave-store' ), 'awbridge-btn-ghost' )
+				: ( $buy !== '' && ! empty( $p['opens_by_credits'] ) ? self::link( $buy, __( '購買點數開通', 'aware-wave-store' ) ) : ( empty( $p['opens_by_credits'] ) ? '<span class="awbridge-muted">' . esc_html__( '尚未開放購買', 'aware-wave-store' ) . '</span>' : '' ) );
 			$out .= '<li class="awbridge-card ' . ( $p['can_enter'] ? 'is-open' : 'is-locked' ) . '"><div class="awbridge-card-text"><span class="awbridge-name">' . self::e( $p['name'] ) . '</span>'
 				. ( $p['label'] !== '' ? '<span class="awbridge-label">' . self::e( $p['label'] ) . '</span>' : '' ) . '</div>'
 				. ( $action !== '' ? '<div>' . $action . '</div>' : '' ) . '</li>';
@@ -262,7 +262,7 @@ final class MyAccountDoors {
 			array(
 				'form'      => admin_url( 'admin-post.php' ),
 				'nonce'     => wp_nonce_field( self::ACTION, '_wpnonce', true, false ),
-				'back'      => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' ),
+				'back'      => MemberLocale::accountUrl(),
 				'workspace' => ! $reseller,
 				'wp_verified' => $wpVerified,
 			)
@@ -270,7 +270,7 @@ final class MyAccountDoors {
 	}
 
 	public function handle(): void {
-		$back = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' );
+		$back = MemberLocale::accountUrl();
 		$uid  = get_current_user_id();
 		if ( $uid < 1 || ! check_admin_referer( self::ACTION ) ) {
 			wp_safe_redirect( $back );

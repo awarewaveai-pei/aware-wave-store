@@ -127,6 +127,7 @@ final class StoreModule {
 			);
 		}
 
+		MemberLocale::register(); // the member's language, for mail sent outside their own request
 		( new EmailVerification() )->register();
 		// Staff-invited members (ADR 021 D4): the code is sent only after the email is verified (MemberInvite).
 		( new MemberInvite( $settings, $http, new WpMembers(), new TransientSummaryCache() ) )->register();

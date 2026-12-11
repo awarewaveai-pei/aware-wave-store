@@ -137,7 +137,7 @@ final class MemberInviteTest extends TestCase {
 	/** @return array<string,array{0:string,1:string}> */
 	public function refusals(): array {
 		$rows = array();
-		foreach ( MemberInvite::REFUSALS as $code => $lines ) {
+		foreach ( MemberInvite::refusals() as $code => $lines ) {
 			$rows[ $code ] = array( $code, $lines[0] );
 		}
 		return $rows;
@@ -152,7 +152,7 @@ final class MemberInviteTest extends TestCase {
 		$this->assertSame( array(), $this->held() );
 		$html = MemberInvite::html( $invite->current( self::UID ), $this->ctx() );
 		$this->assertStringContainsString( htmlspecialchars( $why, ENT_QUOTES, 'UTF-8' ), $html );
-		$this->assertStringContainsString( htmlspecialchars( MemberInvite::REFUSALS[ $code ][1], ENT_QUOTES, 'UTF-8' ), $html );
+		$this->assertStringContainsString( htmlspecialchars( MemberInvite::refusals()[ $code ][1], ENT_QUOTES, 'UTF-8' ), $html );
 	}
 
 	public function test_an_unknown_refusal_names_its_code_and_a_retryable_answer_keeps_the_code_for_a_retry(): void {

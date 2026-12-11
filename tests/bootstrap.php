@@ -4,6 +4,8 @@
  * PSR-4 autoloader so the suite also runs on a machine without composer installed.
  */
 
+require_once __DIR__ . '/stubs/wp-i18n.php'; // gettext returns the msgid (the Chinese), as on a zh_TW site
+
 $composer = __DIR__ . '/../vendor/autoload.php';
 if ( file_exists( $composer ) ) {
 	require $composer;

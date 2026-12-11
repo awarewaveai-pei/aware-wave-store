@@ -1,0 +1,341 @@
+# Copyright (C) 2026 AwareWave
+# This file is distributed under the Proprietary.
+msgid ""
+msgstr ""
+"Project-Id-Version: AwareWave Store 1.6.7\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aws-1796471851\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-05T11:57:35+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: aware-wave-store\n"
+
+#. Plugin Name of the plugin
+#: aware-wave-store.php
+msgid "AwareWave Store"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: aware-wave-store.php
+msgid "https://aware-wave.com"
+msgstr ""
+
+#. Description of the plugin
+#: aware-wave-store.php
+msgid "AwareWave's own shop only (aware-wave.com): WooCommerce / Subscriptions payments become signed events to app.aware-wave.com, members confirm their email before checkout, and My Account gets the product 「進入」 buttons. Not for client sites."
+msgstr ""
+
+#. Author of the plugin
+#: aware-wave-store.php
+msgid "AwareWave"
+msgstr ""
+
+#: includes/AccountMenu.php:24
+#: includes/CreditsPage.php:55
+msgid "點數紀錄"
+msgstr ""
+
+#: includes/CheckoutGate.php:127
+msgid "AwareWave 訂閱與點數只能用網站指定的線上付款方式購買。"
+msgstr ""
+
+#: includes/CheckoutGate.php:146
+msgid "購買 AwareWave 訂閱或點數前，請先登入或註冊會員。"
+msgstr ""
+
+#: includes/CheckoutGate.php:148
+msgid "請先到信箱按確認連結，完成帳號設定後再結帳。"
+msgstr ""
+
+#: includes/CreditsPage.php:43
+#: includes/MyAccountDoors.php:168
+msgid "暫時讀不到你的產品清單。"
+msgstr ""
+
+#: includes/CreditsPage.php:47
+msgid "點數紀錄只有單位管理者看得到"
+msgstr ""
+
+#: includes/CreditsPage.php:50
+msgid "目前點數"
+msgstr ""
+
+#: includes/CreditsPage.php:51
+msgid "點"
+msgstr ""
+
+#: includes/CreditsPage.php:53
+#: includes/MyAccountDoors.php:184
+msgid "購買點數"
+msgstr ""
+
+#: includes/CreditsPage.php:55
+msgid "日期"
+msgstr ""
+
+#: includes/CreditsPage.php:55
+msgid "項目"
+msgstr ""
+
+#: includes/CreditsPage.php:55
+#: includes/MyAccountDoors.php:183
+msgid "點數"
+msgstr ""
+
+#: includes/EmailVerification.php:26
+msgid "信箱已確認。"
+msgstr ""
+
+#. translators: %s: the verification link
+#: includes/EmailVerification.php:109
+#, php-format
+msgid ""
+"你好，\n"
+"\n"
+"請按下面的連結確認這是你的信箱（48 小時內有效，只能用一次）：\n"
+"\n"
+"%s\n"
+"\n"
+"確認後才能購買 AwareWave 的訂閱與點數。如果不是你本人申請，請忽略這封信。"
+msgstr ""
+
+#: includes/EmailVerification.php:110
+msgid "請確認你的 AwareWave 帳號信箱"
+msgstr ""
+
+#: includes/EmailVerification.php:136
+msgid "重寄確認信"
+msgstr ""
+
+#: includes/EmailVerification.php:141
+msgid "你的信箱還沒確認，確認後才能購買訂閱與點數。"
+msgstr ""
+
+#: includes/EmailVerification.php:164
+msgid "這個確認連結已失效（過期、已用過，或信箱已更改）。請登入後在「我的帳號」重寄確認信。"
+msgstr ""
+
+#: includes/EmailVerification.php:177
+msgid "確認信剛寄出，請稍等一分鐘再試。"
+msgstr ""
+
+#: includes/EmailVerification.php:180
+msgid "確認信已寄出，請到信箱按連結。"
+msgstr ""
+
+#: includes/EmailVerification.php:182
+msgid "確認信寄送失敗，請稍後再試或聯絡我們。"
+msgstr ""
+
+#: includes/LoginOriginGuard.php:43
+msgid "請在本站的登入頁登入。"
+msgstr ""
+
+#: includes/MemberInvite.php:50
+msgid "這個邀請已過期。"
+msgstr ""
+
+#: includes/MemberInvite.php:50
+#: includes/MemberInvite.php:60
+msgid "請聯絡我們重新發一個邀請。"
+msgstr ""
+
+#: includes/MemberInvite.php:51
+msgid "這個邀請已經被使用過。"
+msgstr ""
+
+#: includes/MemberInvite.php:51
+msgid "如果不是你本人用的，請聯絡我們。"
+msgstr ""
+
+#: includes/MemberInvite.php:52
+msgid "這個邀請碼無效或已作廢。"
+msgstr ""
+
+#: includes/MemberInvite.php:52
+msgid "請確認連結完整；仍不行請聯絡我們重發。"
+msgstr ""
+
+#: includes/MemberInvite.php:53
+msgid "你的帳號 email 不是收到邀請的那一個。"
+msgstr ""
+
+#: includes/MemberInvite.php:53
+msgid "請改用收到邀請的 email 註冊或登入，或請我們把邀請改寄到這個 email。"
+msgstr ""
+
+#: includes/MemberInvite.php:54
+msgid "這個邀請只能在 aware-wave.com 使用。"
+msgstr ""
+
+#: includes/MemberInvite.php:54
+msgid "請到 aware-wave.com 開啟邀請連結。"
+msgstr ""
+
+#: includes/MemberInvite.php:55
+msgid "這個單位已經有會員連上了。"
+msgstr ""
+
+#: includes/MemberInvite.php:55
+msgid "如果要換人管理，請聯絡我們。"
+msgstr ""
+
+#: includes/MemberInvite.php:56
+msgid "你的帳號已經連在另一個單位。"
+msgstr ""
+
+#: includes/MemberInvite.php:56
+msgid "一個會員只能連一個單位，請聯絡我們處理。"
+msgstr ""
+
+#: includes/MemberInvite.php:57
+msgid "這個單位目前不能加入會員。"
+msgstr ""
+
+#: includes/MemberInvite.php:57
+msgid "請聯絡我們確認。"
+msgstr ""
+
+#: includes/MemberInvite.php:58
+msgid "你的 email 還沒確認。"
+msgstr ""
+
+#: includes/MemberInvite.php:58
+msgid "請到信箱按確認連結，確認後會自動連上。"
+msgstr ""
+
+#: includes/MemberInvite.php:59
+msgid "你的帳號和另一筆會員資料衝突。"
+msgstr ""
+
+#: includes/MemberInvite.php:59
+msgid "請聯絡我們處理。"
+msgstr ""
+
+#: includes/MemberInvite.php:60
+msgid "這個邀請已經不能再用（帳號狀態在那之後有變動）。"
+msgstr ""
+
+#: includes/MemberInvite.php:66
+msgid "無法連上這個單位。"
+msgstr ""
+
+#: includes/MemberInvite.php:66
+msgid "請聯絡我們，並附上代碼："
+msgstr ""
+
+#: includes/MemberInvite.php:145
+msgid "單位邀請"
+msgstr ""
+
+#: includes/MemberInvite.php:149
+msgid "你的單位"
+msgstr ""
+
+#. translators: %s: the unit's name in 〈〉, or 「your unit」
+#: includes/MemberInvite.php:151
+#, php-format
+msgid "已連上%s。"
+msgstr ""
+
+#. translators: %s: the unit's name in 〈〉, or 「your unit」
+#: includes/MemberInvite.php:151
+msgid "到我的帳號"
+msgstr ""
+
+#: includes/MemberInvite.php:153
+msgid "你有一個單位邀請還沒完成。請先到信箱按確認連結，確認後會自動連上。"
+msgstr ""
+
+#: includes/MemberInvite.php:158
+msgid "暫時連不上 AwareWave，你的邀請還保留著。請稍後再試一次。"
+msgstr ""
+
+#: includes/MemberInvite.php:161
+msgid "再試一次"
+msgstr ""
+
+#: includes/MemberInvite.php:403
+msgid "你正在接受一個單位邀請：請用收到邀請的 email 註冊或登入，完成後會自動連上。"
+msgstr ""
+
+#: includes/MyAccountDoors.php:51
+msgid "我的工作區"
+msgstr ""
+
+#: includes/MyAccountDoors.php:81
+msgid "請先到信箱確認你的 email（我的帳號頁可重寄確認信）"
+msgstr ""
+
+#: includes/MyAccountDoors.php:84
+msgid "尚未開通這個產品"
+msgstr ""
+
+#: includes/MyAccountDoors.php:87
+msgid "你的工作區還在開通中：剛完成 email 確認請過幾分鐘再試；一直無法進入請聯絡我們"
+msgstr ""
+
+#: includes/MyAccountDoors.php:89
+msgid "暫時無法進入，請稍後再試"
+msgstr ""
+
+#: includes/MyAccountDoors.php:161
+msgid "信箱確認處理中，請稍後重新整理。"
+msgstr ""
+
+#: includes/MyAccountDoors.php:164
+#: includes/MyAccountDoors.php:177
+msgid "尚未連結，請聯絡我們"
+msgstr ""
+
+#: includes/MyAccountDoors.php:167
+#: includes/MyAccountDoors.php:190
+msgid "我的 AwareWave 產品"
+msgstr ""
+
+#: includes/MyAccountDoors.php:169
+#: includes/MyAccountDoors.php:184
+msgid "進入我的工作台"
+msgstr ""
+
+#: includes/MyAccountDoors.php:170
+msgid "重新整理"
+msgstr ""
+
+#: includes/MyAccountDoors.php:182
+msgid "單位："
+msgstr ""
+
+#: includes/MyAccountDoors.php:183
+msgid "（凍結中）"
+msgstr ""
+
+#: includes/MyAccountDoors.php:185
+msgid "所有產品、作品和點數都在這裡"
+msgstr ""
+
+#: includes/MyAccountDoors.php:185
+msgid "點數不夠時，請通知單位管理者購買"
+msgstr ""
+
+#: includes/MyAccountDoors.php:194
+msgid "進入"
+msgstr ""
+
+#: includes/MyAccountDoors.php:195
+msgid "購買點數開通"
+msgstr ""
+
+#: includes/MyAccountDoors.php:195
+msgid "尚未開放購買"
+msgstr ""
+
+#. translators: %s: the member's display name
+#: includes/templates/myaccount/dashboard.php:6
+#, php-format
+msgid "%s，您好"
+msgstr ""

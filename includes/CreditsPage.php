@@ -40,19 +40,19 @@ final class CreditsPage {
 
 	public static function html( array $outcome ): string {
 		if ( ( $outcome['ok'] ?? false ) !== true ) {
-			return '<p>暫時讀不到你的產品清單。</p>';
+			return '<p>' . esc_html__( '暫時讀不到你的產品清單。', 'aware-wave-store' ) . '</p>';
 		}
 		$data = $outcome['data'];
 		if ( ( $data['role'] ?? '' ) !== 'manager' || ! isset( $data['ledger'] ) ) {
-			return '<p>點數紀錄只有單位管理者看得到</p>';
+			return '<p>' . esc_html__( '點數紀錄只有單位管理者看得到', 'aware-wave-store' ) . '</p>';
 		}
 		// the dashboard's wallet card (MyAccountDoors::CSS .awbridge), then the ledger
-		$out = '<style>' . MyAccountDoors::CSS . '</style><section class="awbridge"><div class="awbridge-hero"><div><p class="awbridge-eyebrow">目前點數</p><p class="awbridge-balance"><strong>'
-			. self::e( number_format( (float) $data['balance'] ) ) . '</strong><span>點</span></p></div>';
+		$out = '<style>' . MyAccountDoors::CSS . '</style><section class="awbridge"><div class="awbridge-hero"><div><p class="awbridge-eyebrow">' . esc_html__( '目前點數', 'aware-wave-store' ) . '</p><p class="awbridge-balance"><strong>'
+			. self::e( number_format( (float) $data['balance'] ) ) . '</strong><span>' . esc_html__( '點', 'aware-wave-store' ) . '</span></p></div>';
 		if ( ! empty( $data['buy_url'] ) ) {
-			$out .= '<div class="awbridge-actions"><a class="button awbridge-btn" href="' . self::e( $data['buy_url'] ) . '">購買點數</a></div>';
+			$out .= '<div class="awbridge-actions"><a class="button awbridge-btn" href="' . self::e( $data['buy_url'] ) . '">' . esc_html__( '購買點數', 'aware-wave-store' ) . '</a></div>';
 		}
-		$out .= '</div><div><h3 class="awbridge-title">點數紀錄</h3><table class="awbridge-ledger"><thead><tr><th>日期</th><th>項目</th><th>點數</th></tr></thead><tbody>';
+		$out .= '</div><div><h3 class="awbridge-title">' . esc_html__( '點數紀錄', 'aware-wave-store' ) . '</h3><table class="awbridge-ledger"><thead><tr><th>' . esc_html__( '日期', 'aware-wave-store' ) . '</th><th>' . esc_html__( '項目', 'aware-wave-store' ) . '</th><th>' . esc_html__( '點數', 'aware-wave-store' ) . '</th></tr></thead><tbody>';
 		$rows = $data['ledger'];
 		usort( $rows, function ( $a, $b ) { return strcmp( $b['at'], $a['at'] ); } );
 		foreach ( $rows as $row ) {

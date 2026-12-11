@@ -43,21 +43,28 @@ final class MemberInvite {
 	const RETRY_VIEW = 'retry';
 	const PENDING = 'pending';
 
-	/** The app's refusal codes (wp-customers.ts) => [why, what next]; any other code reads as OTHER. */
-	const REFUSALS = array(
-		'invite_expired'        => array( '這個邀請已過期。', '請聯絡我們重新發一個邀請。' ),
-		'invite_used'           => array( '這個邀請已經被使用過。', '如果不是你本人用的，請聯絡我們。' ),
-		'invite_invalid'        => array( '這個邀請碼無效或已作廢。', '請確認連結完整；仍不行請聯絡我們重發。' ),
-		'invite_email_mismatch' => array( '你的帳號 email 不是收到邀請的那一個。', '請改用收到邀請的 email 註冊或登入，或請我們把邀請改寄到這個 email。' ),
-		'invite_wrong_site'     => array( '這個邀請只能在 aware-wave.com 使用。', '請到 aware-wave.com 開啟邀請連結。' ),
-		'invite_org_linked'     => array( '這個單位已經有會員連上了。', '如果要換人管理，請聯絡我們。' ),
-		'invite_member_linked'  => array( '你的帳號已經連在另一個單位。', '一個會員只能連一個單位，請聯絡我們處理。' ),
-		'invite_not_customer'   => array( '這個單位目前不能加入會員。', '請聯絡我們確認。' ),
-		'email_unverified'      => array( '你的 email 還沒確認。', '請到信箱按確認連結，確認後會自動連上。' ),
-		'identity_conflict'     => array( '你的帳號和另一筆會員資料衝突。', '請聯絡我們處理。' ),
-		'event_stale'           => array( '這個邀請已經不能再用（帳號狀態在那之後有變動）。', '請聯絡我們重新發一個邀請。' ),
-	);
-	const OTHER = array( '無法連上這個單位。', '請聯絡我們，並附上代碼：' );
+	/** The app's refusal codes (wp-customers.ts) => [why, what next], in the visitor's language (gettext, msgid = the
+	 *  Chinese); any other code reads as other(). Functions, not constants: each text must be a literal __() call. */
+	public static function refusals(): array {
+		return array(
+			'invite_expired'        => array( __( '這個邀請已過期。', 'aware-wave-store' ), __( '請聯絡我們重新發一個邀請。', 'aware-wave-store' ) ),
+			'invite_used'           => array( __( '這個邀請已經被使用過。', 'aware-wave-store' ), __( '如果不是你本人用的，請聯絡我們。', 'aware-wave-store' ) ),
+			'invite_invalid'        => array( __( '這個邀請碼無效或已作廢。', 'aware-wave-store' ), __( '請確認連結完整；仍不行請聯絡我們重發。', 'aware-wave-store' ) ),
+			'invite_email_mismatch' => array( __( '你的帳號 email 不是收到邀請的那一個。', 'aware-wave-store' ), __( '請改用收到邀請的 email 註冊或登入，或請我們把邀請改寄到這個 email。', 'aware-wave-store' ) ),
+			'invite_wrong_site'     => array( __( '這個邀請只能在 aware-wave.com 使用。', 'aware-wave-store' ), __( '請到 aware-wave.com 開啟邀請連結。', 'aware-wave-store' ) ),
+			'invite_org_linked'     => array( __( '這個單位已經有會員連上了。', 'aware-wave-store' ), __( '如果要換人管理，請聯絡我們。', 'aware-wave-store' ) ),
+			'invite_member_linked'  => array( __( '你的帳號已經連在另一個單位。', 'aware-wave-store' ), __( '一個會員只能連一個單位，請聯絡我們處理。', 'aware-wave-store' ) ),
+			'invite_not_customer'   => array( __( '這個單位目前不能加入會員。', 'aware-wave-store' ), __( '請聯絡我們確認。', 'aware-wave-store' ) ),
+			'email_unverified'      => array( __( '你的 email 還沒確認。', 'aware-wave-store' ), __( '請到信箱按確認連結，確認後會自動連上。', 'aware-wave-store' ) ),
+			'identity_conflict'     => array( __( '你的帳號和另一筆會員資料衝突。', 'aware-wave-store' ), __( '請聯絡我們處理。', 'aware-wave-store' ) ),
+			'event_stale'           => array( __( '這個邀請已經不能再用（帳號狀態在那之後有變動）。', 'aware-wave-store' ), __( '請聯絡我們重新發一個邀請。', 'aware-wave-store' ) ),
+		);
+	}
+
+	/** @return array{0:string,1:string} [why, what next] for a code the app may add later */
+	public static function other(): array {
+		return array( __( '無法連上這個單位。', 'aware-wave-store' ), __( '請聯絡我們，並附上代碼：', 'aware-wave-store' ) );
+	}
 
 	public static function isCode( string $code ): bool {
 		return (bool) preg_match( self::CODE, $code );
@@ -135,26 +142,28 @@ final class MemberInvite {
 	public static function html( array $state, array $ctx ): string {
 		$style = '<style>' . MyAccountDoors::CSS . '</style>';
 		$box   = function ( string $inner ) use ( $style ): string {
-			return $style . '<div class="awbridge-invite"><h3>單位邀請</h3>' . $inner . '</div>';
+			return $style . '<div class="awbridge-invite"><h3>' . esc_html__( '單位邀請', 'aware-wave-store' ) . '</h3>' . $inner . '</div>';
 		};
 		switch ( $state['view'] ) {
 			case self::LINKED:
-				$unit = $state['unit'] !== '' ? '〈' . self::e( $state['unit'] ) . '〉' : '你的單位';
-				return $box( '<p>已連上' . $unit . '。</p><a class="button awbridge-btn" href="' . self::e( $ctx['account'] ) . '">到我的帳號</a>' );
+				$unit = $state['unit'] !== '' ? '〈' . self::e( $state['unit'] ) . '〉' : esc_html__( '你的單位', 'aware-wave-store' );
+				/* translators: %s: the unit's name in 〈〉, or 「your unit」 */
+				return $box( '<p>' . sprintf( esc_html__( '已連上%s。', 'aware-wave-store' ), $unit ) . '</p><a class="button awbridge-btn" href="' . self::e( $ctx['account'] ) . '">' . esc_html__( '到我的帳號', 'aware-wave-store' ) . '</a>' );
 			case self::PENDING:
-				return $box( '<p>你有一個單位邀請還沒完成。請先到信箱按確認連結，確認後會自動連上。</p>'
+				return $box( '<p>' . esc_html__( '你有一個單位邀請還沒完成。請先到信箱按確認連結，確認後會自動連上。', 'aware-wave-store' ) . '</p>'
 					// the My Account page already carries the one unverified notice (with its link); other pages need their own
 					. ( ( $ctx['notice_shown'] ?? false ) ? '' : EmailVerification::resendLink( $ctx['resend'], 'button awbridge-btn' ) ) );
 			case self::RETRY_VIEW:
 				return $box(
-					'<p>暫時連不上 AwareWave，你的邀請還保留著。請稍後再試一次。</p>'
+					'<p>' . esc_html__( '暫時連不上 AwareWave，你的邀請還保留著。請稍後再試一次。', 'aware-wave-store' ) . '</p>'
 					. '<form method="post" action="' . self::e( $ctx['form'] ) . '">' . $ctx['nonce']
 					. '<input type="hidden" name="action" value="' . self::e( self::RETRY ) . '">'
-					. '<button type="submit" class="button awbridge-btn">再試一次</button></form>'
+					. '<button type="submit" class="button awbridge-btn">' . esc_html__( '再試一次', 'aware-wave-store' ) . '</button></form>'
 				);
 			default:
-				$known = self::REFUSALS[ $state['code'] ] ?? null;
-				$lines = $known ?? array( self::OTHER[0], self::OTHER[1] . $state['code'] );
+				$known = self::refusals()[ $state['code'] ] ?? null;
+				$other = self::other();
+				$lines = $known ?? array( $other[0], $other[1] . $state['code'] );
 				$extra = $state['code'] === 'email_unverified' && ! ( $ctx['notice_shown'] ?? false ) ? ' ' . EmailVerification::resendLink( $ctx['resend'] ) : '';
 				return $box( '<p>' . self::e( $lines[0] ) . '</p><p>' . self::e( $lines[1] ) . $extra . '</p>' );
 		}
@@ -332,7 +341,7 @@ final class MemberInvite {
 	// ---- WordPress wiring (thin) ----
 
 	public function register(): void {
-		add_action( 'init', array( $this, 'landing' ), 20 );
+		add_action( 'wp', array( $this, 'landing' ), 20 ); // not init: the redirect needs Falang's page links (MemberLocale::accountUrl)
 		add_action( 'user_register', array( $this, 'onRegister' ), 20 );
 		add_action( 'wp_login', array( $this, 'onLogin' ), 20, 2 );
 		add_action( WelcomeGift::VERIFIED, array( $this, 'process' ) );
@@ -342,7 +351,7 @@ final class MemberInvite {
 	}
 
 	private function accountUrl(): string {
-		return function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' );
+		return MemberLocale::accountUrl();
 	}
 
 	/** <site>/?aw_invite=<code>: keep the code for this member (or the browser, until they sign in), go to My Account. */
@@ -391,7 +400,7 @@ final class MemberInvite {
 
 	public function loginHint(): void {
 		if ( isset( $_COOKIE[ self::COOKIE ] ) ) {
-			echo '<div class="woocommerce-info">你正在接受一個單位邀請：請用收到邀請的 email 註冊或登入，完成後會自動連上。</div>';
+			echo '<div class="woocommerce-info">' . esc_html__( '你正在接受一個單位邀請：請用收到邀請的 email 註冊或登入，完成後會自動連上。', 'aware-wave-store' ) . '</div>';
 		}
 	}
 
